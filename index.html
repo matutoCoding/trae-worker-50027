@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>古籍刻版雕字系统 - 字体分版与刻印工序生产力系统</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div id="app">
+        <header class="app-header">
+            <div class="header-left">
+            </div>
+            <h1 class="app-title">
+                <span class="title-seal">古籍</span>
+                刻版雕字系统
+            </h1>
+            <div class="header-right">
+                <span class="version">v1.0</span>
+            </div>
+        </header>
+
+        <nav class="app-nav">
+            <ul class="nav-list">
+                <li class="nav-item active" data-page="typesetting">
+                    <span class="nav-icon">📜</span>
+                    <span class="nav-text">书稿排版</span>
+                </li>
+                <li class="nav-item" data-page="font-carving">
+                    <span class="nav-icon">🔨</span>
+                    <span class="nav-text">字体分版</span>
+                </li>
+                <li class="nav-item" data-page="printing">
+                    <span class="nav-icon">🖨️</span>
+                    <span class="nav-text">刻印工序</span>
+                </li>
+                <li class="nav-item" data-page="worklist">
+                    <span class="nav-icon">📋</span>
+                    <span class="nav-text">工序清单</span>
+                </li>
+                <li class="nav-item" data-page="templates">
+                    <span class="nav-icon">📚</span>
+                    <span class="nav-text">模板库</span>
+                </li>
+            </ul>
+        </nav>
+
+        <main class="app-main">
+            <section id="page-typesetting" class="page active">
+                <div class="page-header">
+                    <h2>书稿排版</h2>
+                    <p class="page-desc">导入书稿，按版面规划每版的行款字数与边框界行</p>
+                </div>
+                <div class="page-content">
+                    <div class="panel panel-left">
+                        <div class="panel-title">书稿内容</div>
+                        <div class="panel-body">
+                            <div class="form-group">
+                                <label>导入书稿</label>
+                                <div class="file-upload">
+                                    <button id="btn-import" class="btn btn-primary">
+                                        <span>📂</span> 导入文本
+                                    </button>
+                                    <span id="file-name" class="file-name">未选择文件</span>
+                                    <input type="file" id="file-input" accept=".txt,.json" style="display:none">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>书稿正文</label>
+                                <textarea id="manuscript-text" class="manuscript-input" rows="12" placeholder="请输入或导入书稿内容..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel panel-right">
+                        <div class="panel-title">版面设置</div>
+                        <div class="panel-body">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>每页行数</label>
+                                    <input type="number" id="lines" value="10" min="5" max="30" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label>每行字数</label>
+                                    <input type="number" id="cols" value="20" min="10" max="40" class="form-input">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>字体大小(px)</label>
+                                    <input type="number" id="font-size" value="24" min="12" max="48" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label>字体</label>
+                                    <select id="font-family" class="form-input">
+                                        <option value="楷体">楷体</option>
+                                        <option value="宋体">宋体</option>
+                                        <option value="仿宋">仿宋</option>
+                                        <option value="黑体">黑体</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>边框样式</label>
+                                    <select id="border-style" class="form-input">
+                                        <option value="double">双鱼尾边框</option>
+                                        <option value="single">单栏边框</option>
+                                        <option value="none">无边框</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>界行</label>
+                                    <select id="grid-lines" class="form-input">
+                                        <option value="both">行线+栏线</option>
+                                        <option value="row">仅行线</option>
+                                        <option value="col">仅栏线</option>
+                                        <option value="none">无界行</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>版心宽度(mm)</label>
+                                    <input type="number" id="page-width" value="150" min="50" max="300" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label>版心高度(mm)</label>
+                                    <input type="number" id="page-height" value="200" min="50" max="400" class="form-input">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>天头/地脚比例</label>
+                                <div class="slider-group">
+                                    <span>上</span>
+                                    <input type="range" id="margin-ratio" min="1" max="5" value="2" class="form-slider">
+                                    <span>下</span>
+                                    <span id="margin-ratio-value">2:1</span>
+                                </div>
+                            </div>
+                            <button id="btn-apply-layout" class="btn btn-primary btn-full">应用排版</button>
+                        </div>
+                    </div>
+
+                    <div class="panel panel-full">
+                        <div class="panel-title">
+                            版面预览
+                            <span class="panel-subtitle">
+                                <span id="total-pages">0</span> 版 · 
+                                <span id="total-chars">0</span> 字
+                            </span>
+                        </div>
+                        <div class="panel-body">
+                            <div class="preview-toolbar">
+                                <button id="btn-prev-page" class="btn btn-small">上一版</button>
+                                <span class="page-indicator">第 <span id="current-page">1</span> / <span id="total-page-indicator">0</span> 版</span>
+                                <button id="btn-next-page" class="btn btn-small">下一版</button>
+                                <div class="toolbar-spacer"></div>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="show-grid-overlay" checked>
+                                    显示界行
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="show-border" checked>
+                                    显示边框
+                                </label>
+                            </div>
+                            <div id="preview-container" class="preview-container">
+                                <div id="page-preview" class="page-preview">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="page-font-carving" class="page">
+                <div class="page-header">
+                    <h2>字体分版</h2>
+                    <p class="page-desc">按字体反写上版，计算每字的刻字范围与笔画刀路，识别风险区域</p>
+                </div>
+                <div class="page-content">
+                    <div class="panel panel-left">
+                        <div class="panel-title">字版设置</div>
+                        <div class="panel-body">
+                            <div class="form-group">
+                                <label>版片材质</label>
+                                <select id="wood-type" class="form-input">
+                                    <option value="梨木">梨木</option>
+                                    <option value="枣木">枣木</option>
+                                    <option value="黄杨木">黄杨木</option>
+                                    <option value="梓木">梓木</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>刻字深度(mm)</label>
+                                <input type="number" id="carving-depth" value="2" min="0.5" max="5" step="0.1" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label>笔画粗细系数</label>
+                                <input type="range" id="stroke-weight" min="50" max="150" value="100" class="form-slider">
+                                <span id="stroke-weight-value">100%</span>
+                            </div>
+                            <div class="form-group">
+                                <label>显示模式</label>
+                                <div class="radio-group">
+                                    <label class="radio-label">
+                                        <input type="radio" name="display-mode" value="normal" checked>
+                                        <span>正常</span>
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="display-mode" value="reverse">
+                                        <span>反写</span>
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="display-mode" value="carved">
+                                        <span>刻版效果</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>刀路显示</label>
+                                <div class="checkbox-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="show-blade-path" checked>
+                                        显示刀路
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="show-risk-areas" checked>
+                                        风险区域
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="show-carve-range" checked>
+                                        刻字范围
+                                    </label>
+                                </div>
+                            </div>
+                            <button id="btn-analyze" class="btn btn-primary btn-full">分析刻版</button>
+                        </div>
+                    </div>
+
+                    <div class="panel panel-right">
+                        <div class="panel-title">刻字分析</div>
+                        <div class="panel-body">
+                            <div class="stats-grid">
+                                <div class="stat-item">
+                                    <div class="stat-value" id="stat-total-chars">0</div>
+                                    <div class="stat-label">总字数</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="stat-risk-chars">0</div>
+                                    <div class="stat-label">风险字</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="stat-total-strokes">0</div>
+                                    <div class="stat-label">总刀数</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="stat-avg-strokes">0</div>
+                                    <div class="stat-label">平均笔画</div>
+                                </div>
+                            </div>
+                            <div class="risk-legend">
+                                <div class="legend-title">风险图例</div>
+                                <div class="legend-item">
+                                    <span class="legend-color risk-high"></span>
+                                    <span>高风险 - 细笔易崩</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color risk-medium"></span>
+                                    <span>中风险 - 密字糊版</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color risk-low"></span>
+                                    <span>低风险 - 正常</span>
+                                </div>
+                            </div>
+                            <div class="risk-list">
+                                <div class="list-title">风险字列表</div>
+                                <div id="risk-char-list" class="risk-char-list">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel panel-full">
+                        <div class="panel-title">
+                            字版预览
+                            <span class="panel-subtitle">点击字格查看详情</span>
+                        </div>
+                        <div class="panel-body">
+                            <div id="carving-preview" class="carving-preview">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel panel-full">
+                        <div class="panel-title">
+                            单字详情
+                            <span class="panel-subtitle" id="selected-char-info">请选择一个字</span>
+                        </div>
+                        <div class="panel-body">
+                            <div class="char-detail">
+                                <div class="char-preview-large" id="char-large">字</div>
+                                <div class="char-info">
+                                    <div class="info-row">
+                                        <span class="info-label">字形：</span>
+                                        <span class="info-value" id="info-char">-</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">笔画数：</span>
+                                        <span class="info-value" id="info-strokes">-</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">刻字范围：</span>
+                                        <span class="info-value" id="info-range">-</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">刀路数量：</span>
+                                        <span class="info-value" id="info-blades">-</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">风险等级：</span>
+                                        <span class="info-value" id="info-risk">-</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">预计工时：</span>
+                                        <span class="info-value" id="info-time">-</span>
+                                    </div>
+                                </div>
+                                <div class="char-blade-view">
+                                    <div class="blade-title">刀路模拟</div>
+                                    <canvas id="blade-canvas" width="200" height="200"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="page-printing" class="page">
+                <div class="page-header">
+                    <h2>刻印工序</h2>
+                    <p class="page-desc">计算刷印着墨量与纸张吸墨清晰度，校验对位规矩与套色，模拟磨损</p>
+                </div>
+                <div class="page-content">
+                    <div class="panel panel-left">
+                        <div class="panel-title">刷印参数</div>
+                        <div class="panel-body">
+                            <div class="form-group">
+                                <label>墨色浓度</label>
+                                <input type="range" id="ink-density" min="10" max="100" value="70" class="form-slider">
+                                <span id="ink-density-value">70%</span>
+                            </div>
+                            <div class="form-group">
+                                <label>着墨量(g/m²</label>
+                                <input type="number" id="ink-amount" value="1.5" min="0.5" max="5" step="0.1" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label>纸张类型</label>
+                                <select id="paper-type" class="form-input">
+                                    <option value="宣纸">宣纸</option>
+                                    <option value="毛边纸">毛边纸</option>
+                                    <option value="连史纸">连史纸</option>
+                                    <option value="皮纸">皮纸</option>
+                                    <option value="竹纸">竹纸</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>纸张吸墨率</label>
+                                <input type="range" id="ink-absorption" min="10" max="90" value="50" class="form-slider">
+                                <span id="ink-absorption-value">50%</span>
+                            </div>
+                            <div class="form-group">
+                                <label>刷印压力</label>
+                                <input type="range" id="print-pressure" min="1" max="10" value="5" class="form-slider">
+                                <span id="print-pressure-value">5</span>
+                            </div>
+                            <div class="form-group">
+                                <label>刷印次数</label>
+                                <input type="number" id="print-count" value="500" min="1" max="10000" class="form-input">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel panel-right">
+                        <div class="panel-title">对位与套色</div>
+                        <div class="panel-body">
+                            <div class="form-group">
+                                <label>套色版数</label>
+                                <select id="color-count" class="form-input">
+                                    <option value="1">单色（墨）</option>
+                                    <option value="2">双色（朱墨）</option>
+                                    <option value="3">三色</option>
+                                    <option value="4">四色</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>对位精度要求</label>
+                                <select id="alignment-precision" class="form-input">
+                                    <option value="0.1">高精度 (0.1mm)</option>
+                                    <option value="0.2">中精度 (0.2mm)</option>
+                                    <option value="0.5">一般精度 (0.5mm)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>横向偏移(mm)</label>
+                                <input type="range" id="offset-x" min="-2" max="2" step="0.1" value="0" class="form-slider">
+                                <span id="offset-x-value">0.0</span>
+                            </div>
+                            <div class="form-group">
+                                <label>纵向偏移(mm)</label>
+                                <input type="range" id="offset-y" min="-2" max="2" step="0.1" value="0" class="form-slider">
+                                <span id="offset-y-value">0.0</span>
+                            </div>
+                            <div class="form-group">
+                                <label>旋转角度(°)</label>
+                                <input type="range" id="rotation" min="-5" max="5" step="0.1" value="0" class="form-slider">
+                                <span id="rotation-value">0.0</span>
+                            </div>
+                            <div class="alignment-status">
+                                <div class="status-title">对位状态</div>
+                                <div class="status-value" id="alignment-status">良好</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel panel-full">
+                        <div class="panel-title">
+                            刷印效果模拟
+                            <span class="panel-subtitle">清晰度与磨损模拟</span>
+                        </div>
+                        <div class="panel-body">
+                            <div class="print-simulation">
+                                <div class="simulation-controls">
+                                    <div class="form-group">
+                                        <label>磨损模拟进度</label>
+                                        <input type="range" id="wear-simulation" min="0" max="100" value="0" class="form-slider">
+                                        <span id="wear-simulation-value">0%</span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>显示模式</label>
+                                        <div class="radio-group">
+                                            <label class="radio-label">
+                                                <input type="radio" name="print-mode" value="clear" checked>
+                                                <span>清晰版</span>
+                                            </label>
+                                            <label class="radio-label">
+                                                <input type="radio" name="print-mode" value="blur">
+                                                <span>吸墨效果</span>
+                                            </label>
+                                            <label class="radio-label">
+                                                <input type="radio" name="print-mode" value="worn">
+                                                <span>磨损效果</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="simulation-preview">
+                                    <div id="print-preview" class="print-preview-area">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel panel-full">
+                        <div class="panel-title">
+                            质量评估
+                        </div>
+                        <div class="panel-body">
+                            <div class="quality-grid">
+                                <div class="quality-item">
+                                    <div class="quality-label">字口清晰度</div>
+                                    <div class="quality-bar">
+                                        <div class="quality-fill" id="quality-clarity" style="width: 85%"></div>
+                                    </div>
+                                    <div class="quality-value" id="quality-clarity-value">85%</div>
+                                </div>
+                                <div class="quality-item">
+                                    <div class="quality-label">墨色均匀度</div>
+                                    <div class="quality-bar">
+                                        <div class="quality-fill" id="quality-evenness" style="width: 78%"></div>
+                                    </div>
+                                    <div class="quality-value" id="quality-evenness-value">78%</div>
+                                </div>
+                                <div class="quality-item">
+                                    <div class="quality-label">对位准确度</div>
+                                    <div class="quality-bar">
+                                        <div class="quality-fill" id="quality-alignment" style="width: 92%"></div>
+                                    </div>
+                                    <div class="quality-value" id="quality-alignment-value">92%</div>
+                                </div>
+                                <div class="quality-item">
+                                    <div class="quality-label">耐印率预估</div>
+                                    <div class="quality-bar">
+                                        <div class="quality-fill" id="quality-durability" style="width: 70%"></div>
+                                    </div>
+                                    <div class="quality-value" id="quality-durability-value">70%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="page-worklist" class="page">
+                <div class="page-header">
+                    <h2>工序清单</h2>
+                    <p class="page-desc">按书稿规划写样上版刻字校样的工序，记录每块版的刻字范围</p>
+                </div>
+                <div class="page-content">
+                    <div class="panel panel-left">
+                        <div class="panel-title">工序流程</div>
+                        <div class="panel-body">
+                            <div class="workflow">
+                                <div class="workflow-step" data-step="1">
+                                    <div class="step-number">1</div>
+                                    <div class="step-content">
+                                        <div class="step-title">写样</div>
+                                        <div class="step-desc">按照版式要求书写样稿</div>
+                                    </div>
+                                    <div class="step-status done"></div>
+                                </div>
+                                <div class="workflow-step" data-step="2">
+                                    <div class="step-number">2</div>
+                                    <div class="step-content">
+                                        <div class="step-title">上版</div>
+                                        <div class="step-desc">反贴上版，校正位置</div>
+                                    </div>
+                                    <div class="step-status done"></div>
+                                </div>
+                                <div class="workflow-step active" data-step="3">
+                                    <div class="step-number">3</div>
+                                    <div class="step-content">
+                                        <div class="step-title">刻字</div>
+                                        <div class="step-desc">按字雕刻，逐字完成</div>
+                                    </div>
+                                    <div class="step-status active"></div>
+                                </div>
+                                <div class="workflow-step" data-step="4">
+                                    <div class="step-number">4</div>
+                                    <div class="step-content">
+                                        <div class="step-title">校样</div>
+                                        <div class="step-desc">刷印校样，检查修正</div>
+                                    </div>
+                                    <div class="step-status"></div>
+                                </div>
+                                <div class="workflow-step" data-step="5">
+                                    <div class="step-number">5</div>
+                                    <div class="step-content">
+                                        <div class="step-title">刷印</div>
+                                        <div class="step-desc">批量刷印成品</div>
+                                    </div>
+                                    <div class="step-status"></div>
+                                </div>
+                            </div>
+                            <div class="progress-section">
+                                <div class="progress-title">整体进度</div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="overall-progress" style="width: 45%"></div>
+                                </div>
+                                <div class="progress-text"><span id="progress-percent">45%</span> 完成</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel panel-right">
+                        <div class="panel-title">版片清单</div>
+                        <div class="panel-body">
+                            <div class="plate-stats">
+                                <div class="plate-stat">
+                                    <span class="stat-num" id="plate-total">0</span>
+                                    <span class="stat-label">总版数</span>
+                                </div>
+                                <div class="plate-stat">
+                                    <span class="stat-num" id="plate-done">0</span>
+                                    <span class="stat-label">已完成</span>
+                                </div>
+                                <div class="plate-stat">
+                                    <span class="stat-num" id="plate-doing">0</span>
+                                    <span class="stat-label">进行中</span>
+                                </div>
+                            </div>
+                            <div id="plate-list" class="plate-list">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel panel-full">
+                        <div class="panel-title">
+                            工序详情
+                            <span class="panel-subtitle" id="selected-plate-info">选择版片查看详情</span>
+                        </div>
+                        <div class="panel-body">
+                            <div class="work-detail">
+                                <div class="work-info-grid">
+                                    <div class="work-info-item">
+                                        <label>版片编号</label>
+                                        <span id="work-plate-id">-</span>
+                                    </div>
+                                    <div class="work-info-item">
+                                        <label>内容范围</label>
+                                        <span id="work-content-range">-</span>
+                                    </div>
+                                    <div class="work-info-item">
+                                        <label>字数</label>
+                                        <span id="work-char-count">-</span>
+                                    </div>
+                                    <div class="work-info-item">
+                                        <label>刻工</label>
+                                        <input type="text" id="work-craftsman" class="form-input-inline" value="李工匠">
+                                    </div>
+                                    <div class="work-info-item">
+                                        <label>预计工时</label>
+                                        <span id="work-est-time">-</span>
+                                    </div>
+                                    <div class="work-info-item">
+                                        <label>实际工时</label>
+                                        <input type="text" id="work-actual-time" class="form-input-inline" value="">
+                                    </div>
+                                    <div class="work-info-item">
+                                        <label>开始日期</label>
+                                        <input type="date" id="work-start-date" class="form-input-inline">
+                                    </div>
+                                    <div class="work-info-item">
+                                        <label>完成日期</label>
+                                        <input type="date" id="work-end-date" class="form-input-inline">
+                                    </div>
+                                    <div class="work-info-item">
+                                        <label>状态</label>
+                                        <select id="work-status" class="form-input-inline">
+                                            <option value="pending">待开始</option>
+                                            <option value="writing">写样中</option>
+                                            <option value="mounting">上版中</option>
+                                            <option value="carving">刻字中</option>
+                                            <option value="proofing">校样中</option>
+                                            <option value="done">已完成</option>
+                                        </select>
+                                    </div>
+                                    <div class="work-info-item">
+                                        <label>质量等级</label>
+                                        <select id="work-quality" class="form-input-inline">
+                                            <option value="none">未评定</option>
+                                            <option value="excellent">优秀</option>
+                                            <option value="good">良好</option>
+                                            <option value="normal">合格</option>
+                                            <option value="poor">不合格</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="work-risks">
+                                    <div class="risks-title">风险预警</div>
+                                    <div id="work-risk-list" class="risk-warnings">
+                                    </div>
+                                </div>
+                                <div class="work-notes">
+                                    <label>备注</label>
+                                    <textarea id="work-notes" class="form-textarea" rows="3" placeholder="记录刻版过程中的备注信息..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="page-templates" class="page">
+                <div class="page-header">
+                    <h2>模板库</h2>
+                    <p class="page-desc">保存和管理不同字体版式的刻版方案模板</p>
+                </div>
+                <div class="page-content">
+                    <div class="panel panel-left">
+                        <div class="panel-title">模板管理</div>
+                        <div class="panel-body">
+                            <button id="btn-save-template" class="btn btn-primary btn-full">💾 保存当前方案为模板</button>
+                            <button id="btn-load-template" class="btn btn-secondary btn-full">📂 加载模板文件</button>
+                            <button id="btn-delete-template" class="btn btn-danger btn-full">🗑️ 删除选中模板</button>
+                            <hr class="divider">
+                            <div class="form-group">
+                                <label>筛选分类</label>
+                                <select id="template-category" class="form-input">
+                                    <option value="all">全部分类</option>
+                                    <option value="classic">经典版式</option>
+                                    <option value="sutra">佛经版式</option>
+                                    <option value="novel">小说版式</option>
+                                    <option value="official">官刻版式</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>搜索模板</label>
+                                <input type="text" id="template-search" class="form-input" placeholder="输入模板名称搜索...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel panel-right">
+                        <div class="panel-title">
+                            模板列表
+                            <span class="panel-subtitle"><span id="template-count">0</span> 个模板</span>
+                        </div>
+                        <div class="panel-body">
+                            <div id="template-list" class="template-grid">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel panel-full">
+                        <div class="panel-title">
+                            模板详情
+                            <span class="panel-subtitle" id="template-detail-title">选择模板查看详情</span>
+                        </div>
+                        <div class="panel-body">
+                            <div class="template-detail">
+                                <div class="template-preview">
+                                    <div class="template-preview-box" id="template-preview-box">
+                                    </div>
+                                </div>
+                                <div class="template-info">
+                                    <div class="template-info-grid">
+                                        <div class="info-item">
+                                            <label>模板名称</label>
+                                            <span id="tpl-name">-</span>
+                                        </div>
+                                        <div class="info-item">
+                                            <label>分类</label>
+                                            <span id="tpl-category">-</span>
+                                        </div>
+                                        <div class="info-item">
+                                            <label>字体</label>
+                                            <span id="tpl-font">-</span>
+                                        </div>
+                                        <div class="info-item">
+                                            <label>行款</label>
+                                            <span id="tpl-layout">-</span>
+                                        </div>
+                                        <div class="info-item">
+                                            <label>版框</label>
+                                            <span id="tpl-border">-</span>
+                                        </div>
+                                        <div class="info-item">
+                                            <label>界行</label>
+                                            <span id="tpl-grid">-</span>
+                                        </div>
+                                        <div class="info-item">
+                                            <label>材质</label>
+                                            <span id="tpl-material">-</span>
+                                        </div>
+                                        <div class="info-item">
+                                            <label>刻深</label>
+                                            <span id="tpl-depth">-</span>
+                                        </div>
+                                    </div>
+                                    <div class="template-actions">
+                                        <button id="btn-apply-template" class="btn btn-primary">应用此模板</button>
+                                        <button id="btn-edit-template" class="btn btn-secondary">编辑模板</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <span>古籍刻版雕字系统 v1.0</span>
+            <span class="footer-right">传统工艺 · 现代传承</span>
+        </footer>
+    </div>
+
+    <div id="modal-save" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>保存为模板</h3>
+                <button class="modal-close" data-modal="modal-save">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>模板名称</label>
+                    <input type="text" id="tpl-save-name" class="form-input" placeholder="输入模板名称...">
+                </div>
+                <div class="form-group">
+                    <label>分类</label>
+                    <select id="tpl-save-category" class="form-input">
+                        <option value="classic">经典版式</option>
+                        <option value="sutra">佛经版式</option>
+                        <option value="novel">小说版式</option>
+                        <option value="official">官刻版式</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>描述</label>
+                    <textarea id="tpl-save-desc" class="form-textarea" rows="3" placeholder="模板描述..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-modal="modal-save">取消</button>
+                <button class="btn btn-primary" id="btn-confirm-save">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/store.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/pages/typesetting.js"></script>
+    <script src="js/pages/fontCarving.js"></script>
+    <script src="js/pages/printing.js"></script>
+    <script src="js/pages/worklist.js"></script>
+    <script src="js/pages/templates.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
